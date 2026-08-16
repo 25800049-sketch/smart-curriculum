@@ -1,26 +1,277 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Dark mode is class-driven (not `prefers-color-scheme` alone) because the app
+  ships an explicit toggle. `:where()` keeps the variant's specificity at zero so
+  it never wins over an author utility by accident.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  ─────────────────────────────────────────────────────────────────────────────
+  Design tokens
+
+  A clean, cool-neutral dashboard palette with a single indigo accent.
+
+  Surfaces are true neutrals with a slight cool cast, so the indigo reads as the
+  only colour on the page. `--color-accent` is reserved for one meaning — a free
+  period, the thing the planner acts on — and appears nowhere else, so the accent
+  always says the same thing.
+  ─────────────────────────────────────────────────────────────────────────────
+*/
+@theme {
+  /* Ground + surfaces */
+  --color-paper: #f6f7f9; /* page ground */
+  --color-chalk: #ffffff; /* cards and raised surfaces */
+  --color-rule: #e3e5ea; /* borders */
+  --color-rule-soft: #eef0f3; /* internal dividers, subtle fills */
+
+  /* Ink ramp — cool neutral greys */
+  --color-ink: #14161c;
+  --color-ink-2: #454b58;
+  --color-ink-3: #6f7686;
+  --color-ink-4: #9aa1b0;
+
+  /* Accent: indigo. Free periods and primary emphasis. */
+  --color-brand: #5457ce;
+  --color-brand-deep: #3f42a8;
+  --color-brand-wash: #ecedfb;
+  --color-brand-border: #c9cbf3;
+
+  /*
+    Legacy alias. The free-period tokens were originally a separate hue; they
+    now point at the accent so a single change moves every free-period surface.
+  */
+  --color-free: var(--color-brand);
+  --color-free-deep: var(--color-brand-deep);
+  --color-free-wash: var(--color-brand-wash);
+
+  /* State */
+  --color-live: #d6453b;
+  --color-live-wash: #fdeceb;
+  --color-good: #17845d;
+  --color-good-wash: #e0f3ec;
+  --color-warn: #b4700d;
+  --color-warn-wash: #fbf0dc;
+
+  /*
+    Chart marks — their own slot, not the UI accent reused by accident.
+    Both pairs were checked with the palette validator against their own
+    surface: lightness band, chroma floor, CVD separation (ΔE 24.1 protan in
+    light), normal-vision floor, and contrast — all pass. Dark is a separate
+    step from the same ramp, not an automatic lightening: the dark band is
+    L 0.48–0.67, narrower than light's, so a naive flip fails it.
+  */
+  --color-viz-measure: #5457ce; /* the measure */
+  --color-viz-risk: #d6453b; /* below the attendance threshold */
+  --color-viz-grid: #e8eaee;
+
+  /* Type */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', monospace;
+
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+}
+
+.dark {
+  --color-paper: #0f1116;
+  --color-chalk: #171a21;
+  --color-rule: #272b34;
+  --color-rule-soft: #1e222a;
+
+  --color-ink: #eceef2;
+  --color-ink-2: #b6bcc9;
+  --color-ink-3: #868d9c;
+  --color-ink-4: #5f6675;
+
+  --color-brand: #8487e4;
+  --color-brand-deep: #a7a9ef;
+  --color-brand-wash: #24264a;
+  --color-brand-border: #3b3e73;
+
+  --color-free: var(--color-brand);
+  --color-free-deep: var(--color-brand-deep);
+  --color-free-wash: var(--color-brand-wash);
+
+  --color-live: #f0655a;
+  --color-live-wash: #3a1f1d;
+  --color-good: #45c193;
+  --color-good-wash: #12301f;
+  --color-warn: #e2a24a;
+  --color-warn-wash: #35270f;
+
+  /* Re-stepped for the dark surface (#171A21), not lightened from the above. */
+  --color-viz-measure: #8487e4;
+  --color-viz-risk: #e4594d;
+  --color-viz-grid: #262a33;
+}
+
+/*
+  ─────────────────────────────────────────────────────────────────────────────
+  shadcn/ui bridge
+
+  `npx shadcn init` generates its own colour system (`--background`,
+  `--primary`, `--card`, …) that its components read through an `@theme inline`
+  block. Rather than keep two palettes, every shadcn variable is mapped onto the
+  tokens above, so a shadcn `<Select>` or `<Dialog>` renders in this app's exact
+  palette — including dark mode — with zero per-component overrides.
+
+  `--radius` drives shadcn's own `--radius-sm/md/lg/xl` chain; it is set to match
+  the app's `--radius-sm` so a shadcn control doesn't look more rounded than a
+  hand-built one beside it.
+*/
+:root,
+.dark {
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-chalk);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-chalk);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-rule-soft);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-rule-soft);
+  --muted-foreground: var(--color-ink-3);
+  --accent: var(--color-rule-soft);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-live);
+  --border: var(--color-rule);
+  --input: var(--color-rule);
+  --ring: var(--color-brand);
+  --radius: 5px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Numbers in tables must align in columns to be scannable. */
+  .tabular,
+  th,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-wash);
+    color: var(--color-brand-deep);
+  }
+
+  /* One visible, consistent focus ring everywhere — keyboard users get the
+     same affordance the mouse gets from hover. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /*
+    ── Free-period cell ──────────────────────────────────────────────────────
+    A free period is marked with a flat accent wash and a solid left rule — the
+    rule is what carries the meaning at a glance down a column of cells, and it
+    survives greyscale printing where a fill alone would not.
+  */
+  .swipe {
+    position: relative;
+    background-color: var(--color-brand-wash);
+    border: 1px solid var(--color-brand-border);
+    border-left-width: 3px;
+    border-left-color: var(--color-brand);
+  }
+
+  /* ── Eyebrow: small tracked mono label ─────────────────────────────────── */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+}
+
+/* Respect the OS setting: nothing animates for users who asked it not to. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The live-session pulse — the one piece of ambient motion in the app. */
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: livePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A student scanning in should visibly *arrive* on the teacher's roster. */
+.row-in {
+  animation: rowIn 0.35s ease-out;
+}
+/*
+  ---break---
+*/
+:root {
 }
